@@ -8,6 +8,10 @@ import (
 
 var ErrRetryable = errors.New("paintbooth retryable")
 
+// WrapRetryable marks err as a retryable Paint outcome while preserving the
+// underlying cause so cancellation (and other sentinel errors) stay
+// unwrappable: a booth-pressure void surfaces as context.Canceled through
+// errors.Is, instead of being flattened into an opaque retryable error.
 func WrapRetryable(op string, err error) error {
 	if err == nil {
 		return nil
@@ -15,7 +19,7 @@ func WrapRetryable(op string, err error) error {
 	if strings.TrimSpace(op) == "" {
 		op = "op"
 	}
-	return fmt.Errorf("%s: %w", op, ErrRetryable)
+	return fmt.Errorf("%s: %w: %w", op, ErrRetryable, err)
 }
 
 func IsRetryable(err error) bool {
